@@ -1,0 +1,240 @@
+// FlowFN - ERD tong hop (tuong tac khach hang - nhan vien)
+// Dan noi dung file nay vao https://dbdiagram.io/d de xem va chinh sua.
+// Admin la tai_khoan co vai_tro = 'Admin'. Nhan vien tu van/ban hang/kho/hau mai phan theo nhom_nghiep_vu.
+
+Table tai_khoan {
+  ma_tai_khoan int [pk]
+  ten_dang_nhap varchar(50) [unique]
+  email varchar(100) [unique]
+  mat_khau varchar(255)
+  vai_tro varchar(20)
+  trang_thai varchar(20)
+}
+
+Table khach_hang {
+  ma_khach_hang int [pk]
+  ma_tai_khoan int [unique]
+  ho_ten varchar(100)
+  so_dien_thoai varchar(15)
+  dia_chi varchar(255)
+}
+
+Table nhan_vien {
+  ma_nhan_vien int [pk]
+  ma_tai_khoan int [unique]
+  ho_ten varchar(100)
+  so_dien_thoai varchar(15)
+}
+
+Table nhom_nghiep_vu {
+  ma_nhom int [pk]
+  ten_nhom varchar(50) [unique]
+}
+
+Table nhan_vien_nhom {
+  ma_nhan_vien int
+  ma_nhom int
+
+  indexes {
+    (ma_nhan_vien, ma_nhom) [pk]
+  }
+}
+
+Table hoi_thoai {
+  ma_hoi_thoai int [pk]
+  ma_khach_hang int
+  ma_nv_phu_trach int
+  trang_thai varchar(20)
+  thoi_diem_tao datetime
+}
+
+Table tin_nhan {
+  ma_tin_nhan int [pk]
+  ma_hoi_thoai int
+  loai_nguoi_gui varchar(20)
+  noi_dung text
+  thoi_diem_gui datetime
+}
+
+Table san_pham {
+  ma_san_pham int [pk]
+  ten_san_pham varchar(200)
+  danh_muc varchar(100)
+  thuong_hieu varchar(100)
+  thoi_han_bao_hanh int
+}
+
+Table bien_the_san_pham {
+  ma_bien_the int [pk]
+  ma_san_pham int
+  sku varchar(50) [unique]
+  cau_hinh varchar(255)
+  gia_ban decimal(15,2)
+}
+
+Table gio_hang {
+  ma_gio int [pk]
+  ma_khach_hang int [unique]
+}
+
+Table chi_tiet_gio {
+  ma_gio int
+  ma_bien_the int
+  so_luong int
+
+  indexes {
+    (ma_gio, ma_bien_the) [pk]
+  }
+}
+
+Table voucher {
+  ma_voucher int [pk]
+  ma_code varchar(30) [unique]
+  gia_tri_giam decimal(15,2)
+  ngay_het_han datetime
+  trang_thai varchar(20)
+}
+
+Table don_hang {
+  ma_don int [pk]
+  ma_khach_hang int
+  ma_nv_xu_ly int
+  ma_voucher int
+  dia_chi_giao varchar(255)
+  tong_tien decimal(15,2)
+  trang_thai varchar(20)
+  ngay_dat datetime
+}
+
+Table chi_tiet_don {
+  ma_don int
+  ma_bien_the int
+  so_luong int
+  don_gia decimal(15,2)
+
+  indexes {
+    (ma_don, ma_bien_the) [pk]
+  }
+}
+
+Table thanh_toan {
+  ma_thanh_toan int [pk]
+  ma_don int
+  so_tien decimal(15,2)
+  ket_qua varchar(20)
+  loai varchar(20)
+}
+
+Table yeu_cau_doi_tra {
+  ma_yeu_cau int [pk]
+  ma_don int
+  ma_khach_hang int
+  ma_nv_xu_ly int
+  ma_serial int
+  ly_do varchar(255)
+  phuong_an varchar(20)
+  trang_thai varchar(20)
+}
+
+Table nha_cung_cap {
+  ma_ncc int [pk]
+  ten_ncc varchar(150)
+  so_dien_thoai varchar(15)
+  dia_chi varchar(255)
+}
+
+Table phieu_nhap {
+  ma_phieu_nhap int [pk]
+  ma_ncc int
+  ma_nv_kho int
+  ngay_lap datetime
+  trang_thai varchar(20)
+}
+
+Table chi_tiet_phieu_nhap {
+  ma_phieu_nhap int
+  ma_bien_the int
+  so_luong int
+  gia_nhap decimal(15,2)
+
+  indexes {
+    (ma_phieu_nhap, ma_bien_the) [pk]
+  }
+}
+
+Table ton_kho {
+  ma_bien_the int [pk]
+  so_luong_ton int
+  so_luong_giu_cho int
+}
+
+Table serial_imei {
+  ma_serial int [pk]
+  so_serial varchar(50) [unique]
+  ma_bien_the int
+  ma_phieu_nhap int
+  ma_don int
+  trang_thai varchar(30)
+  ngay_het_bao_hanh date
+}
+
+Table phieu_dich_vu {
+  ma_phieu int [pk]
+  ma_serial int
+  ma_khach_hang int
+  ma_nv_hau_mai int
+  mo_ta_loi text
+  trang_thai varchar(20)
+  ngay_tiep_nhan datetime
+  ngay_ban_giao datetime
+}
+
+Table phieu_rma {
+  ma_rma int [pk]
+  ma_phieu int
+  hang_san_xuat varchar(100)
+  ngay_gui datetime
+  trang_thai varchar(30)
+}
+
+Table kiem_tra_qc {
+  ma_qc int [pk]
+  ma_phieu int
+  ket_qua varchar(20)
+  thoi_diem datetime
+}
+
+Ref: khach_hang.ma_tai_khoan - tai_khoan.ma_tai_khoan
+Ref: nhan_vien.ma_tai_khoan - tai_khoan.ma_tai_khoan
+Ref: nhan_vien_nhom.ma_nhan_vien > nhan_vien.ma_nhan_vien
+Ref: nhan_vien_nhom.ma_nhom > nhom_nghiep_vu.ma_nhom
+Ref: hoi_thoai.ma_khach_hang > khach_hang.ma_khach_hang
+Ref: hoi_thoai.ma_nv_phu_trach > nhan_vien.ma_nhan_vien
+Ref: tin_nhan.ma_hoi_thoai > hoi_thoai.ma_hoi_thoai
+Ref: bien_the_san_pham.ma_san_pham > san_pham.ma_san_pham
+Ref: gio_hang.ma_khach_hang - khach_hang.ma_khach_hang
+Ref: chi_tiet_gio.ma_gio > gio_hang.ma_gio
+Ref: chi_tiet_gio.ma_bien_the > bien_the_san_pham.ma_bien_the
+Ref: don_hang.ma_khach_hang > khach_hang.ma_khach_hang
+Ref: don_hang.ma_nv_xu_ly > nhan_vien.ma_nhan_vien
+Ref: don_hang.ma_voucher > voucher.ma_voucher
+Ref: chi_tiet_don.ma_don > don_hang.ma_don
+Ref: chi_tiet_don.ma_bien_the > bien_the_san_pham.ma_bien_the
+Ref: thanh_toan.ma_don > don_hang.ma_don
+Ref: yeu_cau_doi_tra.ma_don > don_hang.ma_don
+Ref: yeu_cau_doi_tra.ma_khach_hang > khach_hang.ma_khach_hang
+Ref: yeu_cau_doi_tra.ma_nv_xu_ly > nhan_vien.ma_nhan_vien
+Ref: yeu_cau_doi_tra.ma_serial > serial_imei.ma_serial
+Ref: phieu_nhap.ma_ncc > nha_cung_cap.ma_ncc
+Ref: phieu_nhap.ma_nv_kho > nhan_vien.ma_nhan_vien
+Ref: chi_tiet_phieu_nhap.ma_phieu_nhap > phieu_nhap.ma_phieu_nhap
+Ref: chi_tiet_phieu_nhap.ma_bien_the > bien_the_san_pham.ma_bien_the
+Ref: ton_kho.ma_bien_the - bien_the_san_pham.ma_bien_the
+Ref: serial_imei.ma_bien_the > bien_the_san_pham.ma_bien_the
+Ref: serial_imei.ma_phieu_nhap > phieu_nhap.ma_phieu_nhap
+Ref: serial_imei.ma_don > don_hang.ma_don
+Ref: phieu_dich_vu.ma_serial > serial_imei.ma_serial
+Ref: phieu_dich_vu.ma_khach_hang > khach_hang.ma_khach_hang
+Ref: phieu_dich_vu.ma_nv_hau_mai > nhan_vien.ma_nhan_vien
+Ref: phieu_rma.ma_phieu > phieu_dich_vu.ma_phieu
+Ref: kiem_tra_qc.ma_phieu > phieu_dich_vu.ma_phieu
